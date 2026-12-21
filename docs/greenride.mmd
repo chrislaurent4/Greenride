@@ -1,0 +1,53 @@
+classDiagram
+direction TB
+class Conducteur {
+  -Int id
+  -String nom
+  -String prenom
+  -String email
+  -String telephone
+  -Date dateInscription
+  -Float noteMoyenne
+}
+class Vehicule {
+  -Int id
+  -String marque
+  -String modele
+  -String immatriculation
+  -Int nbPlaces
+  -Int critair
+}
+class Trajet {
+  -Int id
+  -String villeDepart
+  -String villeArrivee
+  -Date dateTrajet
+  -Time heureDepart
+  -Int placesDisponibles
+  -Float prixParPlace
+  -String statut
+}
+class Reservation {
+  -Int id
+  -Date dateReservation
+  -Int nbPlacesReservees
+  -String statut
+}
+class Passager {
+  -Int id
+  -String nom
+  -String prenom
+  -String email
+  -String telephone
+  -Date dateInscription
+}
+note for Passager "Email unique par rôle. Un conducteur peut aussi être passager."
+Conducteur "1" *-- "1..*" Vehicule : possède
+Conducteur "1" -- "0..*" Trajet : propose
+Vehicule "1" -- "0..*" Trajet : est utilisé pour
+Trajet "1" -- "0..*" Reservation : regroupe
+Passager "1" -- "0..*" Reservation : effectue
+note for Trajet "Conducteur = propriétaire du véhicule. Statut ouvert, complet, annulé ou terminé. Places offertes entre 1 et capacité du véhicule."
+note for Reservation "Confirmée, annulée ou en attente. Somme des places confirmées et en attente ≤ offre. Pas de réservation de son propre trajet."
+note for Conducteur "Email unique. Moyenne initialisée à zéro de 0 à 5, calculée et stockée pour accélérer l’affichage. Supprimer le profil supprime ses fiches véhicules."
+note for Vehicule "Immatriculation unique. Crit’Air obligatoire de 0 à 5."

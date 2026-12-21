@@ -1,0 +1,21 @@
+{
+  "name": "greenride",
+  "version": "1.0.0",
+  "description": "Base de données de covoiturage avec Prisma et PostgreSQL",
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "devDependencies": {
+    "prisma": "7.10.0",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@prisma/client": "7.10.0",
+    "dotenv": "18.0.10"
+  },
+  "private": true,
+  "scripts": {
+    "test": "prisma db execute --file sql/test.sql",
+    "seed": "prisma db execute --file sql/greenride.sql"
+  }
+}

@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Conducteur {
+  id              Int        @id @default(autoincrement())
+  nom             String     @db.VarChar(100)
+  prenom          String     @db.VarChar(100)
+  email           String     @unique @db.VarChar(255)
+  telephone       String?    @db.VarChar(25)
+  dateInscription DateTime   @default(now()) @map("date_inscription") @db.Date
+  /// Moyenne des avis stockée pour accélérer l’affichage. 0 sans avis (convention Studi).
+  /// À recalculer à chaque ajout, modification ou suppression d’un avis.
+  noteMoyenne     Float      @default(0) @map("note_moyenne")
+  vehicules       Vehicule[]
+  trajets         Trajet[]
+
+  @@map("conducteur")
+}
+
+model Passager {
+  id              Int           @id @default(autoincrement())
+  nom             String        @db.VarChar(100)
+  prenom          String        @db.VarChar(100)
+  email           String        @unique @db.VarChar(255)
+  telephone       String?       @db.VarChar(25)
+  dateInscription DateTime      @default(now()) @map("date_inscription") @db.Date
+  reservations    Reservation[]
+
+  @@map("passager")
+}
+
+model Vehicule {
+  id              Int        @id @default(autoincrement())
+  conducteurId    Int        @map("conducteur_id")
+  marque          String     @db.VarChar(80)
+  modele          String     @db.VarChar(80)
+  immatriculation String     @unique @db.VarChar(20)
+  nbPlaces        Int        @map("nb_places") @db.SmallInt
+  critair         Int        @db.SmallInt
+  conducteur      Conducteur @relation(fields: [conducteurId], references: [id], onDelete: Cascade)
+  trajets         Trajet[]
+
+  // Cible de la FK composée garantissant la propriété du véhicule.
+  @@unique([id, conducteurId])
+  @@map("vehicule")
+}
+
+model Trajet {
+  id                Int           @id @default(autoincrement())
+  // Redondance contrôlée pour reproduire les deux colonnes de l’échantillon.
+  conducteurId      Int           @map("conducteur_id")
+  vehiculeId        Int           @map("vehicule_id")
+  villeDepart       String        @map("ville_depart") @db.VarChar(120)
+  villeArrivee      String        @map("ville_arrivee") @db.VarChar(120)
+  dateTrajet        DateTime      @map("date_trajet") @db.Date
+  heureDepart       DateTime      @map("heure_depart") @db.Time(0)
+  /// Capacité publiée avant les réservations.
+  placesDisponibles Int           @map("places_disponibles") @db.SmallInt
+  prixParPlace      Float         @map("prix_par_place")
+  statut            String        @default("ouvert")
+  conducteur        Conducteur    @relation(fields: [conducteurId], references: [id], onDelete: Restrict)
+  vehicule          Vehicule      @relation(fields: [vehiculeId, conducteurId], references: [id, conducteurId], onDelete: Restrict, onUpdate: Restrict)
+  reservations      Reservation[]
+
+  @@map("trajet")
+}
+
+model Reservation {
+  id                Int      @id @default(autoincrement())
+  passagerId        Int      @map("passager_id")
+  trajetId          Int      @map("trajet_id")
+  dateReservation   DateTime @default(now()) @map("date_reservation") @db.Date
+  nbPlacesReservees Int      @map("nb_places_reservees") @db.SmallInt
+  statut            String   @default("en attente")
+  passager          Passager @relation(fields: [passagerId], references: [id], onDelete: Restrict)
+  trajet            Trajet   @relation(fields: [trajetId], references: [id], onDelete: Restrict)
+
+  @@index([trajetId])
+  @@map("reservation")
+}
